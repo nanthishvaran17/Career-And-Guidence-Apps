@@ -58,6 +58,14 @@ export function JobsSkills() {
   const [govtJobs, setGovtJobs] = useState<Job[]>([]);
   const [privateJobs, setPrivateJobs] = useState<any[]>([]); // New state
   const [internships, setInternships] = useState<Internship[]>([]);
+  const [failed, setFailed] = useState(false);
+  const openListing = (raw?:string) => {
+    if (!raw || raw === '#') { window.location.assign('/guide/#resources'); return; }
+    try {
+      const url = new URL(/^https?:/i.test(raw) ? raw : 'https://' + raw);
+      if (url.protocol === 'https:' || url.protocol === 'http:') window.open(url.href,'_blank','noopener,noreferrer');
+    } catch { window.location.assign('/guide/#resources'); }
+  };
   const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
@@ -96,27 +104,13 @@ export function JobsSkills() {
         ]);
 
         if (govtRes.ok) setGovtJobs(await govtRes.json());
-        if (internRes.ok) {
-          const fetchedInternships = await internRes.json();
-          setInternships(fetchedInternships.length > 0 ? fetchedInternships : [
-            { id: 101, title: 'AI Engineering Intern', company: 'Google Labs', type: 'Remote / Paid', stipend: '₹40,000/mo', requirements: 'Python, ML Basics', link: '#' },
-            { id: 102, title: 'Frontend Developer Intern', company: 'Zoho Corporation', type: 'In-Office (Chennai)', stipend: '₹25,000/mo', requirements: 'React, Tailwind, TS', link: '#' },
-            { id: 103, title: 'Data Analyst Trainee', company: 'TCS Analytics', type: 'Hybrid', stipend: '₹15,000/mo', requirements: 'SQL, Excel, PowerBI', link: '#' },
-            { id: 104, title: 'Cybersecurity Analyst', company: 'DefensOS', type: 'Remote', stipend: '₹30,000/mo', requirements: 'Networking, Cyber Fundamentals', link: '#' }
-          ]);
-        }
-        if (skillsRes.ok) {
-          const fetchedSkills = await skillsRes.json();
-          setSkills(fetchedSkills.length > 0 ? fetchedSkills : [
-            { id: 201, title: 'Fullstack Web Development', name: 'Fullstack Web Development', category: 'Technology', level: 'Advanced', description: 'Master React, Node.js, and Databases.', roadmap: ['HTML/CSS', 'JS Basics', 'React Desktop', 'Node Backend'], resources: ['FreeCodeCamp', 'MDN Docs'] },
-            { id: 202, title: 'Machine Learning Foundations', name: 'Machine Learning Foundations', category: 'Data & AI', level: 'Intermediate', description: 'Train predictive models and AI networks.', roadmap: ['Python', 'Pandas/Numpy', 'Scikit-Learn', 'Deep Learning'], resources: ['Kaggle', 'Google AI'] },
-            { id: 203, title: 'Digital Marketing Mastery', name: 'Digital Marketing Mastery', category: 'Business', level: 'Beginner', description: 'Run successful SEO and paid ad campaigns.', roadmap: ['SEO Basics', 'Google Ads', 'Social Media', 'Analytics'], resources: ['HubSpot Academy', 'Google Garage'] }
-          ]);
-        }
+        if (internRes.ok) setInternships(await internRes.json());
+        if (skillsRes.ok) setSkills(await skillsRes.json());
+        if (![govtRes, internRes, skillsRes, jobsRes].every(r => r.ok)) setFailed(true);
         if (jobsRes.ok) setPrivateJobs(await jobsRes.json());
 
       } catch (err) {
-        console.error("Failed to fetch jobs/skills", err);
+        setFailed(true); console.error("Failed to fetch jobs/skills", err);
       } finally {
         setLoading(false);
       }
@@ -131,6 +125,8 @@ export function JobsSkills() {
     );
   };
 
+  const matches = privateJobs.filter(job => [job.title,job.company,job.location,job.sector]
+    .some(value => value?.toLowerCase().includes(searchTerm.trim().toLowerCase())));
   const filteredGovtJobs = govtJobs.filter(j =>
     (j.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
     (j.exam_name || '').toLowerCase().includes(searchTerm.toLowerCase())
@@ -148,6 +144,9 @@ export function JobsSkills() {
 
   return (
     <Layout>
+      <p role="note" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        This directory includes sample listings. Verify details with the provider before applying. <a className="underline" href="/guide/#resources">Open official portals</a>
+      </p>
       <div className="space-y-6">
         {/* Header */}
         <div>
@@ -177,7 +176,7 @@ export function JobsSkills() {
                 <Building2 className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-2xl text-blue-900 font-bold">{filteredGovtJobs.length + 100}+</div>
+                <div className="text-2xl text-blue-900 font-bold">{filteredGovtJobs.length}</div>
                 <div className="text-sm text-blue-700">Govt Exams</div>
               </div>
             </div>
@@ -188,7 +187,7 @@ export function JobsSkills() {
                 <GraduationCap className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-2xl text-green-900 font-bold">{filteredInternships.length + 703}+</div>
+                <div className="text-2xl text-green-900 font-bold">{filteredInternships.length}</div>
                 <div className="text-sm text-green-700">Internships</div>
               </div>
             </div>
@@ -199,7 +198,7 @@ export function JobsSkills() {
                 <Award className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-2xl text-purple-900 font-bold">{filteredSkills.length + 1000}+</div>
+                <div className="text-2xl text-purple-900 font-bold">{filteredSkills.length}</div>
                 <div className="text-sm text-purple-700">Skills</div>
               </div>
             </div>
@@ -207,9 +206,9 @@ export function JobsSkills() {
         </div>
 
 
-        {/* Tabs */}
+        {failed && <button onClick={() => location.reload()}>Some listings could not load. Retry</button>}
         <Tabs defaultValue="govt" className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-3">
+          <TabsList className="job-tabs">
             <TabsTrigger value="govt">
               <Building2 className="w-4 h-4 mr-2" />
               Govt Exams
@@ -222,7 +221,17 @@ export function JobsSkills() {
               <Award className="w-4 h-4 mr-2" />
               Skills
             </TabsTrigger>
+            <TabsTrigger value="private">Private jobs</TabsTrigger>
           </TabsList>
+          <TabsContent value="private" className="space-y-4">
+            {loading ? <p>Loading jobs…</p> : matches.length === 0 ? <p>No matching jobs.</p> :
+              matches.map(job => <Card key={job.id} className="p-4">
+                <h3>{job.title}</h3><p>{job.company} · {job.location}</p>
+                <p>{job.description}</p>
+                <p>{job.skills_required.join(' · ')}</p>
+                <Button onClick={() => openListing(job.apply_link)}>Visit provider</Button>
+              </Card>)}
+          </TabsContent>
 
 
           {/* Govt Jobs Tab */}
@@ -260,7 +269,7 @@ export function JobsSkills() {
                           <Button variant="outline" size="sm" className="flex-1" onClick={() => setSelectedJob(job)}>
                             View Exam Syllabus & Details
                           </Button>
-                          <Button size="sm" className="flex-1 gradient-primary text-white" onClick={() => window.open(`https://${job.website}`, '_blank')}>
+                          <Button size="sm" className="flex-1 gradient-primary text-white" onClick={() => openListing(job.website)}>
                             Official Website
                           </Button>
                         </div>
@@ -384,7 +393,7 @@ export function JobsSkills() {
 
                   <div className="flex justify-end gap-3 pt-4 border-t mt-2">
                     <Button variant="outline" onClick={() => setSelectedJob(null)}>Close</Button>
-                    <Button className="gradient-primary text-white" onClick={() => window.open(`https://${selectedJob.website}`, '_blank')}>
+                    <Button className="gradient-primary text-white" onClick={() => openListing(selectedJob.website)}>
                       Visit Official Website
                     </Button>
                   </div>
@@ -483,7 +492,7 @@ export function JobsSkills() {
                           <Button
                             size="sm"
                             className="flex-1 gradient-primary text-white"
-                            onClick={() => window.open(intern.link || '#', '_blank')}
+                            onClick={() => openListing(intern.link)}
                           >
                             Apply Now
                           </Button>
@@ -610,7 +619,7 @@ export function JobsSkills() {
                     <Button variant="outline" className="flex-1" onClick={() => setSelectedInternship(null)}>Close</Button>
                     <Button
                       className="flex-1 bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white font-semibold"
-                      onClick={() => window.open(selectedInternship.link || '#', '_blank')}
+                      onClick={() => openListing(selectedInternship.link)}
                     >🚀 Apply Now</Button>
                   </div>
 

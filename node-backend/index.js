@@ -64,10 +64,12 @@ app.get('/api/health', (req, res) => {
 });
 
 // Serve static files from the React app (Unified Build)
-const publicPath = path.resolve(__dirname, 'public');
+const publicPath = fs.existsSync(path.resolve(__dirname, 'public/index.html'))
+  ? path.resolve(__dirname, 'public') : path.resolve(__dirname, '../frontend/build');
 
 console.log(`[Static] Serving frontend from: ${publicPath} (Exists: ${fs.existsSync(publicPath)})`);
 
+app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found' }));
 app.use(express.static(publicPath));
 
 // The "catchall" handler: for any request that doesn't

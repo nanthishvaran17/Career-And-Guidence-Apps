@@ -24,25 +24,17 @@ router.get('/test', (req, res) => {
     const data = getQuestions();
     if (!data) return res.status(500).json({ error: "Questions not found." });
 
-    // Sanitize: Remove 'encrypted_correct_answer' from response
-    // Actually, keep it if client-side validation is needed, but user said "No answers should be displayed".
-    // If we want secure, we shouldn't send answers. But frontend needs to know if correct?
-    // User: "Correct answers must be stored only in the database in hashed + salted format."
-    // So we should NOT send them to frontend. Frontend submits answers, Backend calculates score.
-
-    // HOWEVER, the "OUTPUT FORMAT" in user prompt showed "encrypted_correct_answer" in the JSON. 
-    // This might imply the user wants it in the output. 
-    // I will include it hashed, as requested in "OUTPUT FORMAT".
-    // Since it's hashed, the user cannot easily reverse it without rainbow tables (if salt is weak/missing).
-    // The prompt says "hashed + salted". My script uses SHA256(answer).
-
-    // I will send the Full structure as requested.
-    res.json(data);
+    const questions = data.questions.map(({question_id, category, question, options}) =>
+        ({question_id, category, question, options}));
+    res.json({ ...data, questions });
 });
 
 // POST /submit: Validate answers
 router.post('/submit', (req, res) => {
-    const { answers, timeTaken } = req.body; // answers: { question_id: "User Answer" }
+    const { answers } = req.body || {};
+    if (!answers || typeof answers !== 'object' || Array.isArray(answers) ||
+        Object.values(answers).some(value => typeof value !== 'string'))
+        return res.status(400).json({error: 'Expected answers keyed by question ID'}); // answers: { question_id: "User Answer" }
     const data = getQuestions();
 
     if (!data) return res.status(500).json({ error: "Questions not found" });
@@ -100,7 +92,7 @@ router.post('/submit', (req, res) => {
         sendEmail(req.body.email, 'Your Aptitude Test Report', emailHtml).catch(console.error);
     }
 
-    res.json({ success: true, report, emailSent: true });
+    res.json({ success: true, report, emailRequested: Boolean(req.body.email) });
 });
 
 // Deprecated (Keep for backward compatibility if needed)

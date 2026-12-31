@@ -78,7 +78,7 @@ export function Signup() {
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-md">
                 <GraduationCap className="w-6 h-6 text-white" />
               </div>
-              <span className="text-2xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">CareerHub</span>
+              <span className="text-2xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">TrustPath</span>
             </Link>
             <h2 className="mt-4 mb-2">Create Your Account</h2>
             <p className="text-gray-600">Join thousands of students finding their path</p>
@@ -338,7 +338,7 @@ export function Signup() {
           <div className="space-y-6 max-w-md">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
               <div className="text-3xl mb-2">50,000+</div>
-              <p className="text-blue-100">Students trust CareerHub for career guidance</p>
+              <p className="text-blue-100">Students trust TrustPath for career guidance</p>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
               <div className="text-3xl mb-2">500+</div>

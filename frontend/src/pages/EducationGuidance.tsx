@@ -222,6 +222,9 @@ export function EducationGuidance() {
 
   return (
     <Layout>
+      <p role="note" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        This directory includes sample listings. Verify details with the provider before applying. <a className="underline" href="/guide/#resources">Open official portals</a>
+      </p>
       <div className="flex flex-col md:flex-row gap-6 h-[calc(100vh-100px)]">
 
         {/* Main Content */}

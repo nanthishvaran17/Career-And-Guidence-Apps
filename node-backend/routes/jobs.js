@@ -6,7 +6,7 @@ const db = require('../database/db');
 router.get('/', (req, res) => {
     const { sector, location, job_type, q, limit = 200, offset = 0 } = req.query;
 
-    let sql = "SELECT * FROM jobs WHERE 1=1";
+    let sql = "SELECT *, created_at AS posted_date FROM jobs WHERE 1=1";
     const params = [];
 
     if (sector) { sql += " AND sector LIKE ?"; params.push(`%${sector}%`); }
@@ -18,7 +18,7 @@ router.get('/', (req, res) => {
         params.push(term, term, term);
     }
 
-    sql += ` ORDER BY posted_date DESC LIMIT ${Math.min(parseInt(limit) || 200, 500)} OFFSET ${parseInt(offset) || 0}`;
+    sql += ` ORDER BY created_at DESC, id DESC LIMIT ${Math.min(parseInt(limit) || 200, 500)} OFFSET ${parseInt(offset) || 0}`;
 
     db.all(sql, params, (err, rows) => {
         if (err) {

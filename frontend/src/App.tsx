@@ -23,10 +23,13 @@ import { ResumeBuilder } from './pages/ResumeBuilder';
 import { CareerSimulation } from './pages/CareerSimulation';
 import { RoadmapProvider } from './context/RoadmapContext';
 
+import { Toaster } from 'sonner';
+
 export default function App() {
   return (
     <RoadmapProvider>
       <Router basename={import.meta.env.BASE_URL}>
+        <Toaster richColors />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />

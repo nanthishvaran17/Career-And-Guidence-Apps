@@ -13,14 +13,14 @@ export function Header({ onMenuClick }: HeaderProps) {
         {/* LEFT SECTION */}
         <div className="flex items-center gap-4 flex-1">
           <button
-            onClick={onMenuClick}
+            aria-label="Open navigation" onClick={onMenuClick}
             className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
           >
             <Menu className="w-5 h-5 text-gray-600" />
           </button>
 
           <Link to="/dashboard" className="lg:hidden flex items-center gap-1.5 whitespace-nowrap">
-            <span className="text-xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">CareerHub</span>
+            <span className="text-xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">TrustPath</span>
           </Link>
 
           {/* Desktop Search - Reverted to Left */}

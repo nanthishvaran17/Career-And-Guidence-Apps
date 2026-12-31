@@ -120,3 +120,6 @@ build
 *.db
 *.sqlite
 *.sql
+
+android/*.apk*
+frontend/build/

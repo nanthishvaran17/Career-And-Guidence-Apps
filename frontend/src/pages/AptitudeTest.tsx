@@ -59,13 +59,10 @@ export function AptitudeTest() {
                 setFinished(true);
                 toast.success('Test submitted! Results ready.');
             } else {
-                // Even if API fails, show completion
-                setFinished(true);
-                toast.error('Submitted, but could not fetch score. Check backend.');
+                toast.error('Scoring failed. Your answers are still here. Try submitting again.');
             }
         } catch (e) {
-            setFinished(true);
-            toast.error('Network error — submitted locally only.');
+            toast.error('Connection failed. Reconnect and submit again.');
         } finally {
             setSubmitting(false);
         }
@@ -73,18 +70,13 @@ export function AptitudeTest() {
 
     // Timer
     useEffect(() => {
-        if (!started || finished || timeLeft <= 0) return;
-        const timer = setInterval(() => {
-            setTimeLeft(prev => {
-                if (prev <= 1) {
-                    handleSubmit();
-                    return 0;
-                }
-                return prev - 1;
-            });
+        if (!started || finished || submitting || timeLeft <= 0) return;
+        const timer = setTimeout(() => {
+            setTimeLeft(timeLeft - 1);
+            if (timeLeft === 1) handleSubmit();
         }, 1000);
-        return () => clearInterval(timer);
-    }, [started, finished, timeLeft, handleSubmit]);
+        return () => clearTimeout(timer);
+    }, [started, finished, submitting, timeLeft, handleSubmit]);
 
     const formatTime = (seconds: number) => {
         const mins = Math.floor(seconds / 60);
@@ -115,6 +107,7 @@ export function AptitudeTest() {
     };
 
     const selectAnswer = (option: string) => {
+        if (submitting || timeLeft <= 0) return;
         if (!testData) return;
         const questionId = testData.questions[currentQ].question_id;
         setAnswers(prev => ({ ...prev, [questionId]: option }));
@@ -398,7 +391,7 @@ export function AptitudeTest() {
                         ))}
                     </div>
 
-                    {currentQ === testData.questions.length - 1 ? (
+                    {currentQ === testData.questions.length - 1 || timeLeft === 0 ? (
                         <Button
                             onClick={handleSubmit}
                             disabled={submitting}

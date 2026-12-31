@@ -26,7 +26,7 @@ export function ForgotPassword() {
                         <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-md">
                             <GraduationCap className="w-6 h-6 text-white" />
                         </div>
-                        <span className="text-2xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">CareerHub</span>
+                        <span className="text-2xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">TrustPath</span>
                     </Link>
                     <h2 className="text-2xl font-bold text-gray-900">Reset Password</h2>
                     <p className="text-gray-600 mt-2">

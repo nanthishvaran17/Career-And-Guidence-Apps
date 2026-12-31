@@ -29,6 +29,12 @@ const navigation = [
   { name: 'AI Chatbot', href: '/chatbot', icon: MessageSquare },
   { name: 'Notifications', href: '/notifications', icon: Bell },
   { name: 'Profile', href: '/profile-setup', icon: User },
+  { name: 'My roadmap', href: '/roadmap', icon: Compass },
+  { name: 'Compare paths', href: '/compare', icon: GraduationCap },
+  { name: 'Résumé builder', href: '/resume-builder', icon: Briefcase },
+  { name: 'Career simulation', href: '/career-simulation', icon: BrainCircuit },
+  { name: 'College expectations', href: '/college-expectations', icon: GraduationCap },
+  { name: 'Advisory dashboard', href: '/advisory-dashboard', icon: Home },
   { name: 'Aptitude Test', href: '/aptitude-test', icon: BrainCircuit },
 ];
 
@@ -36,7 +42,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const userName = localStorage.getItem('userName') || 'Student';
-  const userEmail = localStorage.getItem('userEmail') || 'nanthish@gmail.com';
+  const userEmail = localStorage.getItem('userEmail') || '';
   const userInitials = userName.substring(0, 2).toUpperCase();
 
   const handleLogout = async () => {
@@ -57,7 +63,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       }
     }
 
-    localStorage.clear();
+    for (const key of Object.keys(localStorage)) {
+      if (key !== 'trustpath.guide.v1') localStorage.removeItem(key);
+    }
     navigate('/login');
   };
 
@@ -86,7 +94,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center shadow-md">
                 <GraduationCap className="w-6 h-6 text-white" />
               </div>
-              <span className="text-xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">CareerHub</span>
+              <span className="text-xl font-black bg-gradient-to-r from-blue-700 to-indigo-700 text-transparent bg-clip-text tracking-tight">TrustPath</span>
             </Link>
             <button onClick={onClose} className="lg:hidden">
               <X className="w-5 h-5 text-gray-500" />
@@ -95,6 +103,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
           {/* Navigation */}
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+            <a href="/guide/" className="flex items-center gap-3 px-4 py-3 rounded-lg text-green-700"><Compass size={20}/>Career guide</a>
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
               return (

@@ -35,10 +35,6 @@ const seedData = (db) => {
     };
 
     db.serialize(() => {
-        // CLEANUP
-        const tables = ["schools", "colleges", "skills", "internships", "scholarships", "jobs", "govt_jobs", "careers", "companies", "education_levels", "streams"];
-        tables.forEach(t => db.run(`DELETE FROM ${t}`));
-
         db.run("BEGIN TRANSACTION");
 
         // --- 0. MASTER DATA ---
