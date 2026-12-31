@@ -1,14 +1,27 @@
-# KalviNext 2.0 · Student guide for Tamil Nadu
+# KalviNext 2.1 · Student guide for Tamil Nadu
 
 Explore schools, compare engineering programmes, find funding and organise applications. The Android app and the public web guide share the same interface. The existing TrustPath account dashboard remains a separate web feature.
 
 <p align="center"><img src="docs/walkthrough.gif" width="270" alt="KalviNext walkthrough from the dashboard to the application tracker"></p>
+
+## What changed in 2.1
+
+- The header and bottom tabs stay in place while the page scrolls. Back restores the search and scroll position in directory lists.
+- Aptitude practice keeps unfinished answers on this device. Each question has a numbered heading inside its card and the progress bar counts answered questions.
+- College pages group exam and TNEA codes together. If the reference has no course data, check directly with the college.
+- The cutoff calculator separates input, result and formula. Try 90 in Mathematics, 80 in Physics and 70 in Chemistry for **165 / 200**.
+
+**Updating from 2.0** · Install the signed 2.1 APK over the previous KalviNext build to retain local records. Uninstalling first clears them. Both distributed builds use the same package and signing certificate.
 
 ## Screenshots
 
 | Home | School search | College search |
 | --- | --- | --- |
 | ![Home](docs/home.png) | ![Schools](docs/schools.png) | ![College filters](docs/colleges.png) |
+
+| College details | Course reference | Cutoff calculator |
+| --- | --- | --- |
+| ![College with no course data](docs/college-detail.png) | ![Nandha](docs/nandha.png) | ![Worked example](docs/cutoff.png) |
 
 | Scholarships | Employers | Applications |
 | --- | --- | --- |
@@ -18,9 +31,9 @@ Explore schools, compare engineering programmes, find funding and organise appli
 | --- | --- | --- |
 | ![Comparison](docs/versus.png) | ![Quiz](docs/quiz.png) | ![Matches](docs/results.png) |
 
-| Compare careers | Career plan |
-| --- | --- |
-| ![Comparison](docs/compare.png) | ![Checklist](docs/plan.png) |
+| Compare careers | Career plan | Aptitude practice |
+| --- | --- | --- |
+| ![Comparison](docs/compare.png) | ![Checklist](docs/plan.png) | ![Practice](docs/practice.png) |
 
 These are 390 × 844 Chromium captures of the files extracted from the signed APK.
 
@@ -82,19 +95,24 @@ Use Linux, Bash, zip, JDK 17 and the Android SDK with platform 35 and build tool
 bash android/build.sh
 ```
 
-The output is `android/KalviNext-2.0.apk` for Android 8.0 or later. Use a current Android System WebView. The script generates a local test key by default. For a distribution build, set KEYSTORE and KS_PASS to your own signing configuration and keep them out of Git. Updates require the same signing key. Test builds signed with different keys cannot update one another in place.
+The output is `android/KalviNext-2.1.apk` for Android 8.0 or later. Use a current Android System WebView. The script generates a local test key by default. For a distribution build, set KEYSTORE and KS_PASS to your own signing configuration and keep them out of Git. Updates require the same signing key. Test builds signed with different keys cannot update one another in place.
 
 ## Verification
 
 ```sh
 python -m pip install playwright
 python android/check.py
+python android/layout_check.py
 ```
 
-The test needs a Chromium executable named chromium on PATH. It checks that the packaged assets match the source and exercises the guide at 360, 390 and 768 pixels wide. It refreshes the PNG screenshots in docs. To regenerate the walkthrough with ImageMagick, run the following command.
+Both scripts need a Chromium executable named chromium on PATH. The first checks that the packaged assets match the source and exercises the guide at 360, 390 and 768 pixels wide. It refreshes the PNG screenshots in docs.
+
+The second script checks 33 screen states at eight viewport sizes from 320 × 640 to 844 × 390, including tablet and landscape layouts. The 264 combinations passed checks for horizontal overflow, selected tabs, navigation overlap and access to the last control in Chromium.
+
+To regenerate the walkthrough with ImageMagick, run the following command.
 
 ```sh
-convert -delay 185 -loop 0 docs/{home,schools,colleges,versus,funding,jobs,tracker,quiz,results,plan}.png -resize 300x -colors 128 -layers Optimize docs/walkthrough.gif
+convert -delay 170 -loop 0 docs/{home,practice,college-detail,cutoff,schools,colleges,nandha,versus,funding,jobs,tracker,quiz,results,plan}.png -resize 260x -colors 112 -layers Optimize docs/walkthrough.gif
 ```
 
 APK v2 and v3 signatures were verified. Browser checks cover filtering, comparison, bookmarks, saved applications, offline refresh failure, calendar export, cutoff scoring, quiz progress, résumé print styling and reset. Device installation, Android Back, the native job connection, calendar, sharing and printing require an Android device check. Live email, external authentication and AI responses belong to the separate web dashboard.

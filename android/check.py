@@ -5,7 +5,7 @@ import shutil
 import zipfile
 import mimetypes
 
-with zipfile.ZipFile('android/KalviNext-2.0.apk') as apk:
+with zipfile.ZipFile('android/KalviNext-2.1.apk') as apk:
     assets = {n[7:]: apk.read(n) for n in apk.namelist() if n.startswith('assets/')}
     for file in Path('frontend/public/guide').iterdir():
         assert assets[file.name] == file.read_bytes()
@@ -29,6 +29,11 @@ with sync_playwright() as pw:
             if width==390:p.screenshot(path='docs/'+name+'.png')
         def tap(q):p.locator(q).first.click()
         snap('home')
+        if width==390:
+            p.evaluate("go('item/c1334')")
+            snap('college-detail')
+            tap('#back')
+            p.wait_for_selector('.cat')
         assert p.locator('.cat').count()==4,errors
         tap('a[href="#colleges"]')
         p.select_option('#district',label='Erode')
@@ -37,6 +42,7 @@ with sync_playwright() as pw:
         snap('colleges')
         tap('a[href="#item/c2715"]')
         assert 'Cyber Security' in p.inner_text('main')
+        snap('nandha')
         tap('#star')
         tap('#pairAdd')
         tap('a[href="#track/c2715"]')
@@ -53,6 +59,7 @@ with sync_playwright() as pw:
         assert '20270602T090000' in Path(download.value.path()).read_text()
         p.select_option('select',label='Applied')
         tap('form button')
+        p.wait_for_selector('main[data-page=tracker]')
         assert 'Applied' in p.inner_text('main')
         def home():tap('nav a[href="#home"]')
         home()
@@ -100,6 +107,15 @@ with sync_playwright() as pw:
         for j,v in enumerate(['90','80','70']):p.fill('[name=m%d]'%j,v)
         tap('form button')
         assert '165 / 200' in p.inner_text('#total')
+        snap('cutoff')
+        tap('#clearMarks')
+        assert p.inner_text('#total')=='' and p.input_value('[name=m0]')==''
+        p.fill('[name=m0]','101')
+        assert not p.eval_on_selector('#calc','f=>f.checkValidity()')
+        for value,score in [('0','0'),('100','200'),('45.25','90.5')]:
+            for j in range(3):p.fill(f'[name=m{j}]',value)
+            tap('form button')
+            assert p.inner_text('#total h2')==score+' / 200'
         home()
         tap('.searchbox')
         p.fill('#query','2715')
@@ -132,6 +148,10 @@ with sync_playwright() as pw:
         tap('nav a[href="#explore"]')
         p.fill('input','cyber')
         assert p.locator('#list .tile').count()==1
+        tap('#list .tile')
+        tap('#back')
+        p.wait_for_selector('#list')
+        assert p.input_value('main input')=='cyber'
         tap('#profile')
         p.select_option('#stage',label='College')
         p.fill('[name=name]','Test')
@@ -147,6 +167,12 @@ with sync_playwright() as pw:
         tap('#shareCV')
         tap('nav a[href="#tools"]')
         tap('a[href="#practice"]')
+        tap('[name=q0][value="1"]')
+        snap('practice')
+        p.reload()
+        assert p.locator('[name=q0][value="1"]').is_checked()
+        assert p.inner_text('#test strong')=='1 of 5 answered'
+        assert not p.eval_on_selector('#test','f=>f.checkValidity()')
         for j,v in enumerate([1,0,2,1,0]):tap(f'[name=q{j}][value="{v}"]')
         tap('form button')
         assert '5 / 5' in p.inner_text('h1')

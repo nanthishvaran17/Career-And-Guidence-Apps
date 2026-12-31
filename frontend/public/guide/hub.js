@@ -167,16 +167,25 @@ function itemPage(x){
  const saved=s.stars.includes(id);
  const compared=s.pair.includes(id);
  const label=local?'Directory source':group==='funding'?'Check scheme & apply':'Open provider';
- const about=group==='colleges'?`<h2>Course reference</h2><div class="chips">${courses.map(v=>`<span>${esc(v)}</span>`).join('')||'No matching branch records in this selection.'}</div><p>Selected branches from the 2025 TNEA government quota matrix. Verify current courses and seats.</p>${link('cutoff','Estimate cutoff')}`:'';
+ const facts=local?
+  `<dl class="facts"><div><dt>${group==='schools'?'Management':'Institution'}</dt><dd>${esc(type==='Other colleges'?'College':type)}</dd></div>
+  <div><dt>${group==='schools'?'Classes':'Exam code'}</dt><dd>${esc(detail.replace(/^(Classes|Exam code) /,''))}</dd></div>
+  <div><dt>${group==='schools'?'UDISE':'TNEA'}</dt><dd>${esc(code.split(' ').pop())}</dd></div></dl>`:
+  `<div class="box"><strong>${esc(type)}</strong><p>${esc(detail)}</p></div>`;
+ const about=group==='colleges'?`<section class="box course">
+  <h2>${courses.length?'Courses in the 2025 list':'Course information'}</h2>
+  ${courses.length?'<div class="chips">'+courses.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div><p>Selected TNEA government quota branches. Check current seats before applying.</p>':
+  '<p>Our 2025 list has no course details for this college. Confirm the available branches with the admissions office.</p>'}
+  <a class="soft" href="#cutoff">${icon('Calc')} Estimate cutoff <span>→</span></a></section>`:'';
  return `<div class="tag">${categories[group][0]}</div>${heading(name,area)}
- <div class="box"><strong>${esc(type)}</strong><p>${esc(detail)}</p>${code?'<p>'+esc(code)+'</p>':''}</div>
- <div class="row"><button id="star" aria-pressed="${saved}">${saved?'★ Saved':'☆ Save'}</button><button id="shareItem">Share ↗︎</button></div>
+ ${facts}
+ <div class="row actions"><button id="star" aria-pressed="${saved}">${icon('Saved')}${saved?'Saved':'Save'}</button><button id="shareItem">Share <span>↗︎</span></button></div>
  ${about}
- <a class="btn" rel="noreferrer" href="${esc(url)}">${label} ↗︎</a>
- ${local?`<a class="tile" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' '+area+' Tamil Nadu')}">Search on map ↗︎</a>`:''}
+ <div class="actions links"><a class="btn" rel="noreferrer" href="${esc(url)}">${label} ↗︎</a>
+ ${local?`<a class="soft" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' '+area+' Tamil Nadu')}">Find on map ↗︎</a>`:''}</div>
  ${pick('track/'+id,'Clock',s.tasks[id]?'Update application':'Track application','Add notes, status and a deadline')}
  <button id="pairAdd">${compared?'Remove from comparison':'Add to comparison'}</button>
- ${s.pair.length===1?pick(group,'Compare','Choose another option','Open a second item and add it to compare'):''}
+ ${s.pair.length===1&&compared?pick(group,'Compare','Choose another option','Open a second item and add it to compare'):''}
  ${s.pair.length?link('versus','Comparison ('+s.pair.length+'/2)'):''}
  <small>External links need internet. Application tracking is personal and does not submit an application.</small>`
 }
@@ -210,7 +219,14 @@ function taskPage(id){
  ${t.name?`<button class="danger" id="delTask">Delete application</button>`:''}`
 }
 function cutoff(){
- return heading('Engineering cutoff','Enter each mark out of 100. This estimate does not account for board normalisation or predict admission.')+`<form id="calc">${['Mathematics','Physics','Chemistry'].map((v,i)=>`<label>${v}<input required type="number" inputmode="decimal" min="0" max="100" step="0.01" name="m${i}" value="${s.marks?.[i]??''}"></label>`).join('')}<button class="btn">Calculate score</button></form><div id="total" role="status"></div><p>Maths + Physics ÷ 2 + Chemistry ÷ 2</p>${link('colleges','Browse colleges')}`
+ return heading('Engineering cutoff','Enter marks out of 100 for each subject.')+
+ `<form id="calc" class="box">
+ ${['Mathematics','Physics','Chemistry'].map((v,i)=>`<label><span>${v}<small>${i?'50% weight':'Full weight'}</small></span>
+ <span class="mark"><input required type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0" name="m${i}" value="${s.marks?.[i]??''}"><span>/ 100</span></span></label>`).join('')}
+ <div class="row actions"><button class="btn">Calculate score</button><button type="reset" id="clearMarks">Clear</button></div></form>
+ <div id="total" role="status"></div>
+ <section class="formula"><h3>How it works</h3><p>Maths + (Physics + Chemistry) ÷ 2</p><small>This estimate excludes board normalisation. It does not predict admission.</small></section>
+ ${link('colleges','Browse colleges')}`
 }
 function hubPage(r,id){
  if(Object.prototype.hasOwnProperty.call(categories,r)||r==='search')return directory(r);
@@ -230,14 +246,14 @@ function bindHub(r,id){
  if($('#query'))bindDirectory(r);
  const x=catalog[id];
  const pin=()=>{if(x?.id.startsWith('j'))s.pinned[id]=x};
- if($('#star'))$('#star').onclick=()=>{pin();s.stars=toggle(s.stars,id);save();render()};
+ if($('#star'))$('#star').onclick=()=>{pin();s.stars=toggle(s.stars,id);save();const y=$('main').scrollTop;render();$('main').scrollTop=y};
  if($('#shareItem'))$('#shareItem').onclick=()=>share([x.name,x.area,x.detail,x.code,x.url].filter(Boolean).join('\n'));
  if($('#pairAdd'))$('#pairAdd').onclick=()=>{
   if(!s.pair.includes(id)&&(s.pair.length>=2||s.pair.length&&catalog[s.pair[0]]?.group!==x.group)){
    if(!confirm('Start a new comparison? This clears the previous selection.'))return;
    s.pair=[]
   }
-  pin();s.pair=toggle(s.pair,id);save();if(s.pair.length===2)go('versus');else render()
+  pin();s.pair=toggle(s.pair,id);save();if(s.pair.length===2)go('versus');else{const y=$('main').scrollTop;render();$('main').scrollTop=y}
  };
  document.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{s.pair=s.pair.filter(k=>k!==b.dataset.drop);save();render()});
  if($('#trackForm'))$('#trackForm').onsubmit=e=>{
@@ -245,7 +261,7 @@ function bindHub(r,id){
   if(!obj.name){alert('Enter an application name');return}
   pin();const k=id==='new'?'u'+Date.now():id;
   if(!/^[a-z0-9]+$/i.test(k)||Object.prototype.hasOwnProperty.call(Object.prototype,k))return;
-  s.tasks[k]=obj;save();history.replaceState({guide:true},'','#tracker');render()
+  s.tasks[k]=obj;save();if(history.state?.from==='#tracker')history.back();else{history.replaceState({guide:true},'','#tracker');render()}
  };
  if($('#calendar'))$('#calendar').onclick=()=>{
   const t=s.tasks[id],when=new Date(t.due+'T09:00:00');
@@ -255,12 +271,20 @@ function bindHub(r,id){
   a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KalviNext//EN','BEGIN:VEVENT','UID:'+id+'@kalvinext','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART:'+day+'T090000','DTEND:'+day+'T093000','SUMMARY:'+t.name.replace(/[;,\\]/g,' '),'END:VEVENT','END:VCALENDAR',''].join('\r\n'));
   a.download='KalviNext.ics';a.click()
  };
- if($('#delTask'))$('#delTask').onclick=()=>{if(confirm('Delete this application and its notes?')){delete s.tasks[id];save();go('tracker')}};
+ if($('#delTask'))$('#delTask').onclick=()=>{if(confirm('Delete this application and its notes?')){delete s.tasks[id];save();if(history.state?.from==='#tracker')history.back();else{history.replaceState({guide:true},'','#tracker');render()}}};
  if($('#calc')){
-  const score=()=>{const [m,p,c]=s.marks;$('#total').innerHTML=`<h2>${+(m+(p+c)/2).toFixed(3)} / 200</h2>`};
+  const score=()=>{
+   const [m,p,c]=s.marks;
+   $('#total').innerHTML=`<small>Estimated cutoff</small><h2>${+(m+(p+c)/2).toFixed(3)} / 200</h2>`;
+  };
+  $('#calc').onreset=e=>{
+   e.preventDefault();delete s.marks;save();
+   $('#calc').querySelectorAll('input').forEach(el=>el.value='');
+   $('#total').textContent='';
+  };
   if(s.marks)score();
   $('#calc').oninput=()=>$('#total').textContent='';
-  $('#calc').onsubmit=e=>{e.preventDefault();s.marks=Array.from(new FormData(e.target).values(),Number);save();score()}
+  $('#calc').onsubmit=e=>{e.preventDefault();s.marks=Array.from(new FormData(e.target).values(),Number);save();score();$('#total').scrollIntoView({block:'nearest'})}
  }
  if($('#printCV'))$('#printCV').onclick=()=>window.AndroidGuide?AndroidGuide.printResume():window.print();
 }

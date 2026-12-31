@@ -23,6 +23,6 @@ if [ -z "${KEYSTORE:-}" ]; then
   keytool -genkeypair -keystore "$KEY" -alias kalvinext -keyalg RSA -keysize 3072 -validity 10000 -storepass:env KS_PASS -dname "CN=KalviNext Test"
  fi
 fi
-"$B/apksigner" sign --ks "$KEY" --ks-pass env:KS_PASS --out KalviNext-2.0.apk "$D/aligned.apk"
-"$B/apksigner" verify --verbose KalviNext-2.0.apk
-"$B/aapt" dump badging KalviNext-2.0.apk
+"$B/apksigner" sign --ks "$KEY" --ks-pass env:KS_PASS --out KalviNext-2.1.apk "$D/aligned.apk"
+"$B/apksigner" verify --verbose KalviNext-2.1.apk
+"$B/aapt" dump badging KalviNext-2.1.apk

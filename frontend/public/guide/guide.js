@@ -89,19 +89,36 @@ function compare(a,b){
  return title('Compare careers')+`<div class="row" id="pair">${side(a,b,'First career')}${side(b,a,'Second career')}</div>`+
  [[0,'Career'],[3,'Daily work'],[4,'Study options'],[6,'Try a project']].map(([k,t])=>`<h2>${t}</h2><div class="row" style="align-items:stretch"><div class="box">${roles[a][k]}</div><div class="box">${roles[b][k]}</div></div>`).join('')+`<div class="row">${link('role/'+a,'View first')}${link('role/'+b,'View second')}</div>`
 }
+function practicePage(){
+ const questions=practice.map(([q,...r],j)=>{
+  const choices=r.slice(0,3).map((v,k)=>`<label class="answer">
+   <input type="radio" required name="q${j}" value="${k}" ${s.practiceDraft?.[j]===k?'checked':''}>
+   <span>${v}</span></label>`).join('');
+  return `<section class="box question" role="radiogroup" aria-labelledby="question${j}">
+   <h3 id="question${j}"><span>${j+1}</span>${q}</h3>${choices}</section>`
+ }).join('');
+ return title('Aptitude practice','Choose one answer for each question.')+
+  `<form id="test"><div class="meter"><progress max="${practice.length}"></progress><strong role="status"></strong></div>
+   ${questions}<button class="btn">Check answers</button></form>`
+}
+function updatePractice(){
+ const n=$('#test').querySelectorAll('input:checked').length;
+ $('#test progress').value=n;
+ $('#test strong').textContent=n+' of '+practice.length+' answered';
+}
 function page(route,i){
  switch(route){
  case 'quiz':return quiz();
  case 'results':return ready()?title('Your matches','Ranked by how many answers fit each career. Equal scores are ties. This is an interest guide, not an aptitude score.')+ordered().slice(0,3).map(career).join('')+link('explore','See all paths')+link('quiz','Retake quiz'):quiz();
  case 'explore':return title('Explore careers')+pick('search','Search','Search all directories','Schools, colleges, scholarships and jobs')+'<input type="search" aria-label="Search careers" placeholder="Search by career, field or course"><div id="list">'+ordered().map(career).join('')+'</div>';
  case 'role':return detail(i);
- 
+
  case 'compare':{
   const a=i??s.saved[0]??ordered()[0];
   return compare(a,[...s.saved,...ordered()].find(x=>x!==a))
  }
  case 'plan':return plan();
- case 'practice':return title('Aptitude practice','Choose one answer for each question.')+`<form id="test">${practice.map(([q,...r],j)=>`<fieldset class="box"><legend>${j+1}. ${q}</legend>${r.slice(0,3).map((v,k)=>`<label class="tile"><input type="radio" required name="q${j}" value="${k}">${v}</label>`).join('')}</fieldset>`).join('')}<button class="btn">Check answers</button></form>`;
+ case 'practice':return practicePage();
  case 'score':return s.score?title(s.score.filter((v,j)=>v===practice[j][4]).length+' / 5 correct')+practice.map(([q,a,b,c,k,why],j)=>`<div class="box"><strong>${s.score[j]===k?'Correct':'Review'} · ${q}</strong><p>Your answer was ${[a,b,c][s.score[j]]}. ${why}</p><p>Answer — ${[a,b,c][k]}</p></div>`).join('')+link('practice','Try again'):link('practice','Start test');
  case 'tools':return title('Tools')+pick('search','Search','Search all','Education, funding and jobs')+pick('tracker','Clock','Application tracker','Dates and notes')+pick('cutoff','Calc','Cutoff calculator','Engineering admissions')+pick('versus','Compare','Compare shortlist','Schools, colleges or opportunities')+tile('quiz','Explore','Interest quiz',s.draft.length?'Resume quiz':'4 questions')+(ready()?tile('results','Plan','View matches','Based on your last quiz'):'')+tile('practice','Study','Aptitude practice','Logic, language and maths')+(s.score?tile('score','Plan','Last score','Review answers'):'')+tile('compare','Compare','Compare careers','Study options and projects')+tile('resume','Plan','Résumé builder','Edit and share')+tile('resources','Study','Study & work','Open official portals')+tile('profile','User','Profile','Name, education and storage')+(location.hostname==='guide.invalid'?'':'<a class="tile" href="/">Return to TrustPath website →</a>');
  case 'resources':return title('Study & work','These sites open in your browser. Internet required. Check eligibility and deadlines with each provider.')+sites.map(([t,url,d])=>`<a class="tile" href="https://${url}/" rel="noreferrer"><span>${icon('Study')}</span><span><h3>${t} ↗</h3><small>${d}</small></span></a>`).join('');
@@ -116,8 +133,10 @@ const cvText=()=>fields.map((f,k)=>s.cv[k]?.trim()?(k>1?f.toUpperCase()+'\n':'')
 async function share(text){
  if(window.AndroidGuide)return AndroidGuide.share(text);
  try{if(navigator.share)return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}
+ $('#copyFallback')?.remove();
  const pre=document.createElement('textarea');pre.rows=8;pre.readOnly=true;pre.value=text;
- $('main').append('Select and copy the text below.',pre);pre.focus();pre.select();
+ pre.id='copyFallback';pre.setAttribute('aria-label','Text to copy');
+ $('main').append(pre);pre.focus();pre.select();
 }
 const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
 function render(){
@@ -126,34 +145,54 @@ function render(){
  const i=/^\d+$/.test(id)&&roles[+id]?+id:undefined;
  if(r==='role'&&i===undefined)r='explore';
  $('#profile').innerHTML=esc(s.name?.slice(0,2).toUpperCase())||icon('User');
- $('nav').innerHTML=['Home','Explore','Saved','Plan','Tools'].map(n=>`<a href="#${n.toLowerCase()}" ${r===n.toLowerCase()?'aria-current="page"':''}>${icon(n)}${n}</a>`).join('');
+ const section=['role','colleges','schools','jobs','funding','item','search','boards','resources'].includes(r)?'explore':
+  ['versus','tracker','track'].includes(r)?'saved':
+  ['quiz','results','compare','practice','score','cutoff','resume','preview','profile','reset'].includes(r)?'tools':r;
+ $('nav').innerHTML=['Home','Explore','Saved','Plan','Tools'].map(n=>`<a href="#${n.toLowerCase()}" ${section===n.toLowerCase()?'aria-current="page"':''}>${icon(n)}${n}</a>`).join('');
  const main=$('main');
  main.dataset.page=r;
- main.innerHTML=(['home','explore','saved','tools','plan'].includes(r)?'':'<a href="#home" class="back" id="back">← Back</a>')+(hubPage(r,id)??page(r,i));
+ document.querySelector('#back')?.remove();
+ const subpage=!['home','explore','saved','tools','plan'].includes(r);
+ document.body.classList.toggle('subpage',subpage);
+ if(subpage)$('header').insertAdjacentHTML('afterbegin','<a href="#home" class="back" id="back"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Back</a>');
+ main.innerHTML=hubPage(r,id)??page(r,i);
  bindHub(r,id);
  if($('#back'))$('#back').onclick=e=>{if(history.state?.guide){e.preventDefault();history.back()}};
  function bindPair(){
   $('#pair').onchange=()=>{
    const [a,b]=Array.from(document.querySelectorAll('select'),v=>+v.value);
-   const back=$('#back');main.innerHTML=compare(a,b);main.prepend(back);bindPair()
+   main.innerHTML=compare(a,b);bindPair()
   }
  }
  if($('#pair'))bindPair();
- if($('#list'))$('input').oninput=e=>{
+ if($('#list')){
+  $('input').value=history.state?.careerQuery||'';
+  $('input').oninput=e=>{
+  history.replaceState({...history.state,careerQuery:e.target.value},'',location.href);
   const q=e.target.value.trim().toLowerCase();
   $('#list').innerHTML=ordered().filter(k=>roles[k].slice(0,5).join(' ').toLowerCase().includes(q)).map(career).join('')||'<p>No matches. Try a subject like design.</p>'
  };
+  $("input").dispatchEvent(new Event("input"));
+ }
+ if($('#test')){
+  updatePractice();
+  $('#test').onchange=e=>{
+   s.practiceDraft??={};
+   s.practiceDraft[e.target.name.slice(1)]=Number(e.target.value);
+   save();updatePractice()
+  }
+ }
  if($('#cv'))$('#cv').oninput=()=>{s.cv=Object.fromEntries(new FormData($('#cv')));save()};
- window.scrollTo(0,0)
+ main.scrollTop=0
 }
 function go(route){
- history.replaceState({...history.state,y:scrollY},'',location.href);
- history.pushState({guide:true},'','#'+route);render()
+ history.replaceState({...history.state,y:$('main').scrollTop},'',location.href);
+ history.pushState({guide:true,from:location.hash},'','#'+route);render()
 }
 document.addEventListener('click',e=>{
  const anchor=e.target.closest('a');
  if(anchor&&!e.defaultPrevented&&anchor.getAttribute('href').startsWith('#')){
-  e.preventDefault();if(location.hash!==anchor.hash)go(anchor.hash.slice(1));return
+  e.preventDefault();if(location.hash!==anchor.hash)go(anchor.hash.slice(1));else $('main').scrollTop=0;return
  }
  const b=e.target.closest('button');if(!b||b.form||!document.contains(b))return;
  if(b.onclick||b.id==='more'||b.id==='clearFilter'||b.hasAttribute('data-drop'))return;
@@ -172,11 +211,14 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  if(e.target.dataset.step===undefined)return;
  s.done[s.plan]=toggle(s.done[s.plan]||[],+e.target.dataset.step);save();
- const y=scrollY;render();scrollTo(0,y)
+ const y=$('main').scrollTop;render();$('main').scrollTop=y
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const form=e.target,data=new FormData(form);
- if(form.id==='test'){s.score=Array.from(data.values(),Number);save();go('score')}
+ if(form.id==='test'){
+  s.score=practice.map((_,i)=>Number(data.get('q'+i)));
+  delete s.practiceDraft;save();go('score')
+ }
  if(form.id==='person'){s.stage=$('#stage').value;s.name=data.get('name').trim();s.edu=data.get('edu').trim();save();go('home')}
  if(form.id==='cv'){
   if(!data.get('0').trim()){alert('Enter your name');return}
@@ -184,5 +226,5 @@ document.addEventListener('submit',e=>{
  }
 });
 initHub();
-window.addEventListener('popstate',()=>{render();scrollTo(0,history.state?.y||0)});
+window.addEventListener('popstate',()=>{render();$('main').scrollTop=history.state?.y||0});
 render();
