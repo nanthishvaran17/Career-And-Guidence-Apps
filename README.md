@@ -1,51 +1,61 @@
-# TrustPath · Career & Education Advisor
+# KalviNext 2.0 · Student guide for Tamil Nadu
 
-Start with a question, compare possible careers and finish with a project you can try. The Android guide runs offline. The React website adds a student dashboard and connects to the Node API.
+Explore schools, compare engineering programmes, find funding and organise applications. The Android app and the public web guide share the same interface. The existing TrustPath account dashboard remains a separate web feature.
 
-<p align="center"><img src="docs/walkthrough.gif" width="280" alt="Walkthrough of the home page, quiz, results, comparison and career plan"></p>
+<p align="center"><img src="docs/walkthrough.gif" width="270" alt="KalviNext walkthrough from the dashboard to the application tracker"></p>
 
 ## Screenshots
 
-| Home | Interest quiz | Career matches |
+| Home | School search | College search |
 | --- | --- | --- |
-| ![Home](docs/home.png) | ![Interest quiz](docs/quiz.png) | ![Ranked results](docs/results.png) |
+| ![Home](docs/home.png) | ![Schools](docs/schools.png) | ![College filters](docs/colleges.png) |
 
-| Side-by-side comparison | Saved plan |
+| Scholarships | Employers | Applications |
+| --- | --- | --- |
+| ![Funding](docs/funding.png) | ![India jobs](docs/jobs.png) | ![Tracker](docs/tracker.png) |
+
+| Compare institutions | Interest quiz | Recommendations |
+| --- | --- | --- |
+| ![Comparison](docs/versus.png) | ![Quiz](docs/quiz.png) | ![Matches](docs/results.png) |
+
+| Compare careers | Career plan |
 | --- | --- |
-| ![Compare careers](docs/compare.png) | ![Progress checklist](docs/plan.png) |
+| ![Comparison](docs/compare.png) | ![Checklist](docs/plan.png) |
 
-Captured in Chromium at 390 × 844 from the files packaged inside the APK. Android system controls are outside these captures.
+These are 390 × 844 Chromium captures of the files extracted from the signed APK.
 
 ## Student workflow
 
 ```mermaid
 flowchart TD
-  A[Start] --> B[Take interest quiz]
-  A --> C[Browse 12 careers]
-  B --> D[Review matches]
-  D --> E[Open a career]
-  C --> E
-  E --> F[Save or compare]
-  F --> E
-  E --> G[Choose a plan]
-  G --> H[Complete four tasks]
-  H --> I[Add project to résumé]
-  I --> J[Share résumé]
+ A[Home] --> B[Search a directory]
+ A --> C[Take the interest quiz]
+ B --> D[Filter by location or course]
+ D --> E[Save or compare two options]
+ E --> F[Read the official notice]
+ F --> G[Track an application]
+ G --> H[Add a calendar event]
+ C --> I[Compare career matches]
+ I --> J[Complete a project plan]
+ J --> K[Print or share a résumé]
 ```
 
-Each quiz answer maps to one interest. A career earns one point for each answer that matches any of its three interests. Scores range from zero to four. Equal scores are ties and appear in catalog order. Use the results to explore options. The score does not predict admission or employment. Aptitude practice is scored separately.
+Try **Colleges → Erode → CSE · Cyber Security** and search for **Nandha**. Open a college, add it to comparison and select another college. The cutoff calculator estimates a mark out of 200 from three scores. It cannot predict admission.
 
-## What runs where
+The four-question quiz awards a point for each answer matching one of a career’s three interest tags. Equal scores are ties. The separate practice test explains five answers. Each of the 12 career paths has four tasks.
 
-| Feature | Android and web guide | Web dashboard |
+## Directory sources and limits
+
+| Section | Included data | How to use it |
 | --- | --- | --- |
-| Career exploration | 12 paths, comparison, bookmarks and checklists | Profile and recommendation screens |
-| Assessment | Four interest questions and five practice questions | 25-question timed aptitude test scored by the API |
-| Résumé | Editable local draft and text sharing | Web résumé builder |
-| Opportunities | Official portal links open in a browser | Searchable catalog with sample data |
-| Accounts and advisor | No login required | Requires server configuration |
+| Schools | 1,698 selected entries from the [Tamil Nadu Class XII scheme list, 2026–27](https://www.bcmbcmw.tn.gov.in/pdf/topclass_12_2026_27.pdf) | Filter by district, management or class range. Search by name or UDISE code. The source covers a subset of schools. |
+| Colleges | 547 entries from [Anna University district directories](https://www.annauniv.edu/cai/Regioncoimbatore.php) with selected subject codes from the [TNEA 2025 government quota matrix](https://static.tneaonline.org/docs/GOVT_ACADEMIC_SEAT_MATRIX_2025.pdf) | Some directory entries occur under two districts. Missing courses indicate incomplete reference data. Confirm current admissions directly. |
+| Scholarships | 12 funding guides based on the [National Scholarship Portal](https://scholarships.gov.in/All-Scholarships) and [Tamil Nadu welfare department](https://www.bcw.tn.gov.in/sub_page/8) | Review the current notice before applying. A match does not confirm eligibility. |
+| Jobs | 124 India-related roles captured on 31 December 2026 from the public [Stripe](https://boards-api.greenhouse.io/v1/boards/stripe/jobs) and [MongoDB](https://boards-api.greenhouse.io/v1/boards/mongodb/jobs) boards, plus nine portals | Tap Refresh India jobs to update each board. Failure preserves its last results. Open the employer page to check whether a role is still available. |
 
-**Privacy.** The guide uses local storage. Anyone with access to the same device profile can read it. There is no automatic sync or recovery after uninstall. Use Profile → Clear guide data to remove local records. Website sign-out leaves the separate local guide intact. Before sharing a résumé, check the contact details.
+The directory, recommendations, saved items, application notes, cutoff calculator and résumé drafts work offline. Refreshing jobs, opening map searches and visiting provider sites need internet. The guide has no account requirement. The tracker stores user-entered dates and statuses. It never submits an application. Calendar events are drafts until confirmed in the calendar app.
+
+**Privacy.** Anyone with access to the same device profile can read local drafts. Use Profile → Clear guide data to reset the guide. Uninstalling removes local records. The KalviNext package installs separately from TrustPath 1.0 and does not import its records. Android printing and sharing use the system UI.
 
 ## Run the website
 
@@ -72,7 +82,7 @@ Use Linux, Bash, zip, JDK 17 and the Android SDK with platform 35 and build tool
 bash android/build.sh
 ```
 
-The output is `android/TrustPath-1.0.apk` for Android 8.0 or later. Use a current Android System WebView. The script generates a local test key by default. For a distribution build, set KEYSTORE and KS_PASS to your own signing configuration and keep them out of Git. Updates require the same signing key. Test builds signed with different keys cannot update one another in place.
+The output is `android/KalviNext-2.0.apk` for Android 8.0 or later. Use a current Android System WebView. The script generates a local test key by default. For a distribution build, set KEYSTORE and KS_PASS to your own signing configuration and keep them out of Git. Updates require the same signing key. Test builds signed with different keys cannot update one another in place.
 
 ## Verification
 
@@ -84,9 +94,9 @@ python android/check.py
 The test needs a Chromium executable named chromium on PATH. It checks that the packaged assets match the source and exercises the guide at 360, 390 and 768 pixels wide. It refreshes the PNG screenshots in docs. To regenerate the walkthrough with ImageMagick, run the following command.
 
 ```sh
-convert -delay 185 -loop 0 docs/{home,quiz,results,compare,plan}.png -resize 300x -colors 128 -layers Optimize docs/walkthrough.gif
+convert -delay 185 -loop 0 docs/{home,schools,colleges,versus,funding,jobs,tracker,quiz,results,plan}.png -resize 300x -colors 128 -layers Optimize docs/walkthrough.gif
 ```
 
-The Android package signature and browser flows were checked. Device installation, hardware Back, Android sharing, live email, external authentication and AI responses still need end-to-end verification.
+APK v2 and v3 signatures were verified. Browser checks cover filtering, comparison, bookmarks, saved applications, offline refresh failure, calendar export, cutoff scoring, quiz progress, résumé print styling and reset. Device installation, Android Back, the native job connection, calendar, sharing and printing require an Android device check. Live email, external authentication and AI responses belong to the separate web dashboard.
 
 [Original design reference](https://www.figma.com/design/r33GDEZEBMvos131u1aExC/Career---Education-Advisor-App)

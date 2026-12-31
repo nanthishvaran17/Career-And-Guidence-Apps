@@ -55,14 +55,6 @@ const career=i=>tile('role/'+i,'Study',roles[i][0],roles[i][1]+(s.answers.length
 const count=i=>(s.done[i]||[]).length;
 const ready=()=>s.answers.length===4;
 const active=()=>Number.isInteger(s.plan);
-function home(){
- return `<section class="hero"><div class="tag">${ready()?'Your results':'Career discovery'}</div>
- ${ready()?title(roles[ordered()[0]][0],'One of your closest matches. Explore the reasons and compare your options.'):title('Where could your interests take you?','Answer four questions to find careers that suit you.')}
- ${ready()?link('results','View matches'):link('quiz',s.draft.length?'Resume quiz':'Find my path')}</section>
- ${active()?tile('plan','Plan',roles[s.plan][0],count(s.plan)+' of 4 steps complete'):''}
- <h2>Quick actions</h2><div class="grid">${[['explore','Explore','Explore careers','12 career paths'],['practice','Study','Aptitude test','5 practice questions'],['compare','Compare','Compare','Two paths'],['resume','Plan','Build a résumé','Create and share']].map(([url,i,t,d])=>`<a class="box" href="#${url}"><span class="icon">${icon(i)}</span><h3>${t}</h3><small>${d}</small></a>`).join('')}</div>
- <h2>Student resources</h2>${tile('resources','Study','Study & work','Colleges, scholarships and jobs')}`
-}
 function quiz(){
  const q=questions[s.draft.length];
  return `<div class="tag">Interests · ${s.draft.length+1} / 4</div><progress value="${s.draft.length+1}" max="4"></progress>${title(q[0],'Choose the one you like most.')}
@@ -101,9 +93,9 @@ function page(route,i){
  switch(route){
  case 'quiz':return quiz();
  case 'results':return ready()?title('Your matches','Ranked by how many answers fit each career. Equal scores are ties. This is an interest guide, not an aptitude score.')+ordered().slice(0,3).map(career).join('')+link('explore','See all paths')+link('quiz','Retake quiz'):quiz();
- case 'explore':return title('Explore careers')+'<input type="search" aria-label="Search careers" placeholder="Search by career, field or course"><div id="list">'+ordered().map(career).join('')+'</div>';
+ case 'explore':return title('Explore careers')+pick('search','Search','Search all directories','Schools, colleges, scholarships and jobs')+'<input type="search" aria-label="Search careers" placeholder="Search by career, field or course"><div id="list">'+ordered().map(career).join('')+'</div>';
  case 'role':return detail(i);
- case 'saved':return title('Saved careers',s.saved.length?'Stored on this device.':'Tap “Save career” on a path you want to revisit.')+s.saved.map(career).join('')+link('explore','Browse careers')+(s.saved.length>1?link('compare','Compare saved'):'');
+ 
  case 'compare':{
   const a=i??s.saved[0]??ordered()[0];
   return compare(a,[...s.saved,...ordered()].find(x=>x!==a))
@@ -111,13 +103,13 @@ function page(route,i){
  case 'plan':return plan();
  case 'practice':return title('Aptitude practice','Choose one answer for each question.')+`<form id="test">${practice.map(([q,...r],j)=>`<fieldset class="box"><legend>${j+1}. ${q}</legend>${r.slice(0,3).map((v,k)=>`<label class="tile"><input type="radio" required name="q${j}" value="${k}">${v}</label>`).join('')}</fieldset>`).join('')}<button class="btn">Check answers</button></form>`;
  case 'score':return s.score?title(s.score.filter((v,j)=>v===practice[j][4]).length+' / 5 correct')+practice.map(([q,a,b,c,k,why],j)=>`<div class="box"><strong>${s.score[j]===k?'Correct':'Review'} · ${q}</strong><p>Your answer was ${[a,b,c][s.score[j]]}. ${why}</p><p>Answer — ${[a,b,c][k]}</p></div>`).join('')+link('practice','Try again'):link('practice','Start test');
- case 'tools':return title('Tools')+tile('quiz','Explore','Interest quiz',s.draft.length?'Resume quiz':'4 questions')+(ready()?tile('results','Plan','View matches','Based on your last quiz'):'')+tile('practice','Study','Aptitude practice','Logic, language and maths')+(s.score?tile('score','Plan','Last score','Review answers'):'')+tile('compare','Compare','Compare careers','Study options and projects')+tile('resume','Plan','Résumé builder','Edit and share')+tile('resources','Study','Study & work','Open official portals')+tile('profile','User','Profile','Name, education and storage')+(location.hostname==='guide.invalid'?'':'<a class="tile" href="/">Return to TrustPath website →</a>');
+ case 'tools':return title('Tools')+pick('search','Search','Search all','Education, funding and jobs')+pick('tracker','Clock','Application tracker','Dates and notes')+pick('cutoff','Calc','Cutoff calculator','Engineering admissions')+pick('versus','Compare','Compare shortlist','Schools, colleges or opportunities')+tile('quiz','Explore','Interest quiz',s.draft.length?'Resume quiz':'4 questions')+(ready()?tile('results','Plan','View matches','Based on your last quiz'):'')+tile('practice','Study','Aptitude practice','Logic, language and maths')+(s.score?tile('score','Plan','Last score','Review answers'):'')+tile('compare','Compare','Compare careers','Study options and projects')+tile('resume','Plan','Résumé builder','Edit and share')+tile('resources','Study','Study & work','Open official portals')+tile('profile','User','Profile','Name, education and storage')+(location.hostname==='guide.invalid'?'':'<a class="tile" href="/">Return to TrustPath website →</a>');
  case 'resources':return title('Study & work','These sites open in your browser. Internet required. Check eligibility and deadlines with each provider.')+sites.map(([t,url,d])=>`<a class="tile" href="https://${url}/" rel="noreferrer"><span>${icon('Study')}</span><span><h3>${t} ↗</h3><small>${d}</small></span></a>`).join('');
- case 'profile':return title('My profile','Your guide and résumé stay on this device. Anyone using this app can see them. Clearing app data removes them.')+`<form id="person"><label>Display name<input name="name" maxlength="50" value="${esc(s.name)}"></label><label>Current education<input name="edu" maxlength="100" value="${esc(s.edu)}"></label><button class="btn">Save profile</button></form><h2>Device storage</h2>${link('reset','Clear guide data')}`;
- case 'reset':return title('Clear guide data?','This deletes the local profile, résumé, quiz results, saved careers and all checklist progress.')+'<button class="danger" id="erase">Delete all guide data</button>'+link('profile','Cancel');
+ case 'profile':return title('My profile','Your guide and résumé stay on this device. Anyone using this app can see them. Clearing app data removes them.')+`<form id="person"><label>Current stage${select('stage','Choose a stage',['School','After Class XII','College','Graduate'],s.stage)}</label><label>Display name<input name="name" maxlength="50" value="${esc(s.name)}"></label><label>Current education<input name="edu" maxlength="100" value="${esc(s.edu)}"></label><button class="btn">Save profile</button></form><h2>Device storage</h2>${link('reset','Clear guide data')}`;
+ case 'reset':return title('Clear guide data?','This deletes the local profile, résumé, quiz results, shortlist, applications, notes and all progress.')+'<button class="danger" id="erase">Delete all guide data</button>'+link('profile','Cancel');
  case 'resume':return title('Build a résumé','Draft saved on this device as you type.')+`<form id="cv">${fields.map((f,k)=>`<label>${f}<textarea maxlength="1500" rows="${k<2?1:3}" name="${k}" ${k===0?'required':''}>${esc(s.cv[k]??(k===0?s.name:k===2?s.edu:''))}</textarea></label>`).join('')}<button class="btn">Preview résumé</button></form>`;
- case 'preview':return title('Résumé preview')+`<pre class="box">${esc(cvText())}</pre><button id="shareCV">Share résumé</button>${link('resume','Edit résumé')}`;
- default:return home()
+ case 'preview':return title('Résumé preview')+`<pre class="box">${esc(cvText())}</pre><button class="btn" id="printCV">Print / Save PDF</button><button id="shareCV">Share résumé</button>${link('resume','Edit résumé')}`;
+ default:return dashboard()
  }
 }
 const cvText=()=>fields.map((f,k)=>s.cv[k]?.trim()?(k>1?f.toUpperCase()+'\n':'')+s.cv[k].trim():'').filter(Boolean).join('\n\n');
@@ -136,7 +128,9 @@ function render(){
  $('#profile').innerHTML=esc(s.name?.slice(0,2).toUpperCase())||icon('User');
  $('nav').innerHTML=['Home','Explore','Saved','Plan','Tools'].map(n=>`<a href="#${n.toLowerCase()}" ${r===n.toLowerCase()?'aria-current="page"':''}>${icon(n)}${n}</a>`).join('');
  const main=$('main');
- main.innerHTML=(['home','explore','saved','tools','plan'].includes(r)?'':'<a href="#home" class="back" id="back">← Back</a>')+page(r,i);
+ main.dataset.page=r;
+ main.innerHTML=(['home','explore','saved','tools','plan'].includes(r)?'':'<a href="#home" class="back" id="back">← Back</a>')+(hubPage(r,id)??page(r,i));
+ bindHub(r,id);
  if($('#back'))$('#back').onclick=e=>{if(history.state?.guide){e.preventDefault();history.back()}};
  function bindPair(){
   $('#pair').onchange=()=>{
@@ -153,14 +147,16 @@ function render(){
  window.scrollTo(0,0)
 }
 function go(route){
+ history.replaceState({...history.state,y:scrollY},'',location.href);
  history.pushState({guide:true},'','#'+route);render()
 }
 document.addEventListener('click',e=>{
  const anchor=e.target.closest('a');
  if(anchor&&!e.defaultPrevented&&anchor.getAttribute('href').startsWith('#')){
-  e.preventDefault();go(anchor.hash.slice(1));return
+  e.preventDefault();if(location.hash!==anchor.hash)go(anchor.hash.slice(1));return
  }
- const b=e.target.closest('button');if(!b||b.form)return;
+ const b=e.target.closest('button');if(!b||b.form||!document.contains(b))return;
+ if(b.onclick||b.id==='more'||b.id==='clearFilter'||b.hasAttribute('data-drop'))return;
  const d=b.dataset;
  if(d.choice!==undefined){
   s.draft.push(d.choice);
@@ -168,7 +164,7 @@ document.addEventListener('click',e=>{
  }else if(b.id==='previous')s.draft.pop();
  else if(d.save!==undefined)s.saved=toggle(s.saved,+d.save);
  else if(d.start!==undefined){s.plan=+d.start;save();go('plan');return}
- else if(b.id==='erase'){s={saved:[],done:{},answers:[],draft:[],cv:{}};save();go('home');return}
+ else if(b.id==='erase'){for(const k of Object.keys(filters))delete filters[k];s={saved:[],done:{},answers:[],draft:[],cv:{}};initHub();save();go('home');return}
  else if(b.id==='shareCV')return share(cvText());
  else if(b.id==='sharePlan')return share([roles[s.plan][0],...roles[s.plan].slice(5).map((v,j)=>((s.done[s.plan]||[]).includes(j)?'✓ ':'□ ')+v)].join('\n'));
  save();render()
@@ -181,11 +177,12 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{
  e.preventDefault();const form=e.target,data=new FormData(form);
  if(form.id==='test'){s.score=Array.from(data.values(),Number);save();go('score')}
- if(form.id==='person'){s.name=data.get('name').trim();s.edu=data.get('edu').trim();save();go('home')}
+ if(form.id==='person'){s.stage=$('#stage').value;s.name=data.get('name').trim();s.edu=data.get('edu').trim();save();go('home')}
  if(form.id==='cv'){
   if(!data.get('0').trim()){alert('Enter your name');return}
   s.cv=Object.fromEntries(data);save();go('preview')
  }
 });
-window.addEventListener('popstate',render);
+initHub();
+window.addEventListener('popstate',()=>{render();scrollTo(0,history.state?.y||0)});
 render();

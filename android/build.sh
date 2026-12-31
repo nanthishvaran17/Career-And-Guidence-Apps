@@ -11,18 +11,18 @@ if [ -n "${ECJ:-}" ]; then
 else
  javac -source 8 -target 8 -bootclasspath "$J" -d "$D/classes" MainActivity.java
 fi
-"$B/d8" --min-api 26 --lib "$J" --output "$D" "$D"/classes/in/nanthish/trustpath/*.class
+"$B/d8" --min-api 26 --lib "$J" --output "$D" "$D"/classes/in/nanthish/kalvinext/*.class
 "$B/aapt" package -f -M AndroidManifest.xml -S res -A ../frontend/public/guide -I "$J" -F "$D/app.apk"
 (cd "$D"; zip -q app.apk classes.dex)
 "$B/zipalign" -f 4 "$D/app.apk" "$D/aligned.apk"
-KEY=${KEYSTORE:-$HOME/.android/trustpath-test.jks}
+KEY=${KEYSTORE:-$HOME/.android/kalvinext-test.jks}
 if [ -z "${KEYSTORE:-}" ]; then
  mkdir -p "$(dirname "$KEY")"
  export KS_PASS=android
  if [ ! -e "$KEY" ]; then
-  keytool -genkeypair -keystore "$KEY" -alias trustpath -keyalg RSA -keysize 3072 -validity 10000 -storepass:env KS_PASS -dname "CN=TrustPath Test"
+  keytool -genkeypair -keystore "$KEY" -alias kalvinext -keyalg RSA -keysize 3072 -validity 10000 -storepass:env KS_PASS -dname "CN=KalviNext Test"
  fi
 fi
-"$B/apksigner" sign --ks "$KEY" --ks-pass env:KS_PASS --out TrustPath-1.0.apk "$D/aligned.apk"
-"$B/apksigner" verify --verbose TrustPath-1.0.apk
-"$B/aapt" dump badging TrustPath-1.0.apk
+"$B/apksigner" sign --ks "$KEY" --ks-pass env:KS_PASS --out KalviNext-2.0.apk "$D/aligned.apk"
+"$B/apksigner" verify --verbose KalviNext-2.0.apk
+"$B/aapt" dump badging KalviNext-2.0.apk
